@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APEX EXTRACTION | Flag-Pecking</title>
+    <link rel="stylesheet" href="ApexExtractionPoint.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Montserrat:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <nav>
+      <div class="nav-container">
+        <div class="logo">
+          <a
+            href="ApexExtractionPoint.html"
+            style="text-decoration: none; color: inherit"
+            >FLAG-PECKING</a
+          >
+        </div>
+        <ul class="nav-links">
+          <li><a href="ApexExtractionPoint.html">Home</a></li>
+          <li><a href="#arena">The Arena</a></li>
+          <li><a href="shop.html" class="shop-link">Tactical Shop</a></li>
+          <li id="admin-menu" style="display: none">
+            <a href="shop.html" style="color: #ff4500">[ ADMIN PANEL ]</a>
+          </li>
+        </ul>
+        <div id="auth-section">
+          <button
+            class="login-trigger"
+            onclick="window.location.href = 'login.html'"
+          >
+            Operator Login
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="badge">EST. 2026 // ADVENTURE</div>
+        <h1>APEX<br />EXTRACTION</h1>
+        <p>A evolução tática do Pique-Bandeira. Estratégia e coordenação.</p>
+        <div class="hero-btns">
+          <a href="#arena" class="btn-secondary">View Arena</a>
+          <a href="shop.html" class="btn-primary">Equip Now</a>
+        </div>
+      </div>
+    </header>
+
+    <section id="arena" class="section">
+      <div class="container">
+        <h2 class="title">Sector Gamma <span class="dot">.</span></h2>
+        <div class="arena-grid">
+          <div class="info-card">
+            <div class="card-header">🚩 MISSION RULES</div>
+            <p>Use tênis e roupas confortáveis. Traga protetor solar e água.</p>
+            <div class="status-bar">FIELD STATUS: OPERATIONAL</div>
+          </div>
+          <div class="map-visual">
+            <div class="map-overlay"><span>3D SCANNING AREA...</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const role = localStorage.getItem("userRole");
+        const name = localStorage.getItem("userName");
+        const adminMenu = document.getElementById("admin-menu");
+        const authSection = document.getElementById("auth-section"); // CORREÇÃO AQUI
+
+        if (name) {
+          authSection.innerHTML = `
+            <span style="margin-right: 15px; font-weight: bold; font-size: 0.8rem; color: white;">
+                OPERATOR: ${name.toUpperCase()} 
+                ${role === "admin" ? "<small>(CMD)</small>" : ""}
+            </span>
+            <button class="login-trigger" onclick="logout()" style="background: #ff4444; color: white; border:none; padding: 5px 10px; cursor:pointer;">LOGOUT</button>
+          `;
+          if (role === "admin") {
+            adminMenu.style.display = "block";
+          }
+        }
+      });
+
+      function logout() {
+        localStorage.removeItem("userRole");
+        localStorage.removeItem("userName");
+        window.location.href = "ApexExtractionPoint.html";
+      }
+    </script>
+  </body>
+</html>

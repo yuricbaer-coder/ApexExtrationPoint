@@ -1,0 +1,238 @@
+:root {
+  --cream: #fcf4e0;
+  --yellow: #fff200;
+  --navy: #233a61;
+  --glass: rgba(255, 255, 255, 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  background: var(--cream);
+  font-family: "Montserrat", sans-serif;
+  color: var(--navy);
+  overflow-x: hidden;
+}
+
+/* NAVBAR MODERNA */
+nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  background: rgba(35, 58, 97, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(255, 242, 0, 0.2);
+}
+.nav-container {
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+}
+.logo {
+  font-family: "Syncopate";
+  color: var(--yellow);
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+}
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 30px;
+}
+.nav-links a {
+  text-decoration: none;
+  color: white;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  transition: 0.3s;
+}
+.nav-links a:hover,
+.shop-link {
+  color: var(--yellow) !important;
+}
+.login-trigger {
+  background: var(--yellow);
+  border: none;
+  padding: 8px 20px;
+  font-weight: 700;
+  font-family: "Syncopate";
+  font-size: 0.6rem;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+/* HERO SECTION */
+.hero {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: url("https://images.unsplash.com/photo-1506443432602-ac2fcd6f54e0?q=80&w=1470")
+    center/cover;
+  position: relative;
+  text-align: center;
+  color: white;
+}
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+.hero-content {
+  position: relative;
+  z-index: 1;
+  animation: fadeInUp 1s ease;
+}
+.badge {
+  background: var(--yellow);
+  color: black;
+  display: inline-block;
+  padding: 5px 15px;
+  font-weight: 700;
+  font-size: 0.7rem;
+  margin-bottom: 20px;
+  border-radius: 20px;
+}
+.hero h1 {
+  font-family: "Syncopate";
+  font-size: 5rem;
+  line-height: 0.9;
+  margin-bottom: 20px;
+}
+.hero p {
+  max-width: 600px;
+  margin: 0 auto 30px;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+/* BUTTONS */
+.btn-primary {
+  background: var(--yellow);
+  color: black;
+  padding: 15px 35px;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 4px;
+  transition: 0.3s;
+}
+.btn-secondary {
+  border: 2px solid white;
+  color: white;
+  padding: 13px 35px;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 4px;
+  margin-right: 15px;
+}
+.btn-primary:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 20px rgba(255, 242, 0, 0.3);
+}
+
+/* ARENA SECTION */
+.section {
+  padding: 100px 0;
+}
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 0 20px;
+}
+.title {
+  font-family: "Syncopate";
+  font-size: 2.5rem;
+  margin-bottom: 50px;
+}
+.dot {
+  color: var(--yellow);
+}
+.arena-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+.info-card {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+  border-bottom: 8px solid var(--yellow);
+}
+.card-header {
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 20px;
+}
+.status-bar {
+  margin-top: 30px;
+  font-weight: 700;
+  color: #2ecc71;
+  font-size: 0.8rem;
+}
+.map-visual {
+  background: #eee;
+  height: 100%;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.map-overlay {
+  font-family: "Syncopate";
+  font-size: 0.7rem;
+  color: #888;
+}
+
+footer {
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.3);
+  padding: 50px;
+  text-align: center;
+  font-size: 0.7rem;
+  font-family: "Syncopate";
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#admin-menu a {
+  border: 1px dashed var(--yellow);
+  padding: 5px 10px;
+  border-radius: 4px;
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}

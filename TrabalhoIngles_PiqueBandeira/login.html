@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>LOGIN | Apex Extraction</title>
+    <link rel="stylesheet" href="ApexExtractionPoint.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Montserrat:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .login-container {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fcf4e0;
+      }
+      .login-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+      }
+      .login-card h2 {
+        font-family: "Syncopate";
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+        color: #233a61;
+      }
+      input {
+        width: 100%;
+        padding: 15px;
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-family: "Montserrat";
+      }
+      .btn-auth {
+        width: 100%;
+        padding: 15px;
+        background: #233a61;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .btn-auth:hover {
+        background: #fff200;
+        color: #233a61;
+      }
+      .back-home {
+        display: block;
+        margin-top: 20px;
+        color: #888;
+        text-decoration: none;
+        font-size: 0.8rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <div class="login-card">
+        <h2>Operator Login</h2>
+        <input
+          type="text"
+          id="username"
+          placeholder="Codename (admin or user)"
+        />
+        <input type="password" id="password" placeholder="Access Key" />
+        <button class="btn-auth" onclick="handleLogin()">
+          Authorize Access
+        </button>
+        <a href="ApexExtractionPoint.html" class="back-home"
+          >← Return to Base</a
+        >
+      </div>
+    </div>
+
+    <script>
+      function handleLogin() {
+        const email = document.getElementById("username").value.trim(); // Campo onde digita o email
+        const pass = document.getElementById("password").value;
+
+        // CREDENCIAIS DE ADM
+        if (email === "adm@gmail.com" && pass === "adm123") {
+          localStorage.setItem("userRole", "admin");
+          localStorage.setItem("userName", "Commander Adm");
+          window.location.href = "ApexExtractionPoint.html";
+        }
+        // USUÁRIO COMUM (Qualquer outro email/nome com mais de 3 letras)
+        else if (email.length > 3) {
+          localStorage.setItem("userRole", "user");
+          localStorage.setItem("userName", email.split("@")[0]); // Pega o nome antes do @
+          window.location.href = "ApexExtractionPoint.html";
+        } else {
+          alert("Acesso Negado: Verifique o email e a senha.");
+        }
+      }
+    </script>
+  </body>
+</html>

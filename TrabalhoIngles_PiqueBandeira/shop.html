@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ARMORY | Flag-Pecking Shop</title>
+    <link rel="stylesheet" href="shop.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Montserrat:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- ESTILOS EXTRAS: DRAG & DROP E MODAL --- */
+
+      .preview-img {
+        max-height: 80px;
+        border-radius: 5px;
+        margin-top: 10px;
+      }
+
+      /* Área de Arrastar Arquivo */
+      .drop-zone {
+        width: 100%;
+        height: 100px;
+        border: 2px dashed #ccc;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #888;
+        font-size: 0.7rem;
+        transition: 0.3s;
+        cursor: pointer;
+        margin-bottom: 15px;
+        background: #fafafa;
+      }
+
+      .drop-zone.drag-over {
+        border-color: var(--accent);
+        background: rgba(255, 242, 0, 0.1);
+        color: var(--navy);
+      }
+
+      /* MODAL CUSTOMIZADO (POP-UP MODERNO) */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+
+      .modal-content {
+        background: #233a61;
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        border: 2px solid #fff200;
+        text-align: center;
+        max-width: 400px;
+        transform: scale(0.8);
+        transition: 0.3s ease-out;
+      }
+
+      .modal-overlay.active {
+        display: flex;
+      }
+      .modal-overlay.active .modal-content {
+        transform: scale(1);
+      }
+
+      .modal-content h3 {
+        font-family: "Syncopate";
+        color: #fff200;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .modal-content p {
+        font-size: 0.9rem;
+        margin-bottom: 25px;
+        line-height: 1.6;
+      }
+
+      .close-modal-btn {
+        background: #fff200;
+        color: #233a61;
+        border: none;
+        padding: 12px 30px;
+        font-weight: bold;
+        font-family: "Syncopate";
+        font-size: 0.7rem;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .close-modal-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(255, 242, 0, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="shop-nav">
+      <a href="ApexExtractionPoint.html" class="back-btn">← Back to Base</a>
+      <div class="logo">FP ARMORY</div>
+      <div style="display: flex; gap: 10px">
+        <button
+          class="admin-btn"
+          id="shop-admin-trigger"
+          onclick="toggleAdmin()"
+          style="display: none"
+        >
+          Admin Panel
+        </button>
+        <button
+          class="admin-btn"
+          onclick="logout()"
+          style="background: #ff4444; border: none"
+        >
+          Logout
+        </button>
+      </div>
+    </nav>
+
+    <div class="shop-container">
+      <aside id="admin-panel" class="admin-panel">
+        <h3>Deploy New Gear</h3>
+        <input type="text" id="p-name" placeholder="Item Name" />
+        <input type="text" id="p-price" placeholder="Price (ex: $25.00)" />
+        <input type="text" id="p-seller" placeholder="Seller Name" />
+
+        <div id="drop-zone" class="drop-zone">
+          Arraste a imagem aqui <br />
+          ou clique para selecionar
+        </div>
+        <input type="file" id="p-file" accept="image/*" style="display: none" />
+
+        <button class="add-btn" onclick="addProduct()">Publish to Store</button>
+      </aside>
+
+      <main class="products-area">
+        <h2 class="shop-title">Tactical Selection</h2>
+        <div class="products-grid" id="product-list"></div>
+      </main>
+    </div>
+
+    <div id="custom-modal" class="modal-overlay">
+      <div class="modal-content">
+        <h3 id="modal-title">NOTIFICATION</h3>
+        <p id="modal-message">Mensagem do sistema...</p>
+        <button class="close-modal-btn" onclick="closeModal()">CONFIRM</button>
+      </div>
+    </div>
+
+    <script>
+      let currentImageData = ""; // Guarda a imagem lida do PC
+
+      // 1. INICIALIZAÇÃO
+      document.addEventListener("DOMContentLoaded", () => {
+        const role = localStorage.getItem("userRole");
+        const adminBtn = document.getElementById("shop-admin-trigger");
+        const dropZone = document.getElementById("drop-zone");
+        const fileInput = document.getElementById("p-file");
+
+        if (role === "admin") {
+          adminBtn.style.display = "block";
+        }
+        renderProducts();
+
+        // Lógica de Arrastar e Soltar (Drag & Drop)
+        dropZone.addEventListener("click", () => fileInput.click());
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropZone.classList.add("drag-over");
+        });
+        ["dragleave", "dragend"].forEach((type) => {
+          dropZone.addEventListener(type, () =>
+            dropZone.classList.remove("drag-over"),
+          );
+        });
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("drag-over");
+          processFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener("change", (e) =>
+          processFile(e.target.files[0]),
+        );
+      });
+
+      // 2. PROCESSAR IMAGEM DO COMPUTADOR
+      function processFile(file) {
+        if (file && file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            currentImageData = e.target.result;
+            document.getElementById("drop-zone").innerHTML =
+              `<img src="${currentImageData}" class="preview-img"><br>Ready!`;
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      // 3. ADICIONAR PRODUTO (LOCALSTORAGE)
+      function addProduct() {
+        const name = document.getElementById("p-name").value;
+        const price = document.getElementById("p-price").value;
+        const seller =
+          document.getElementById("p-seller").value || "Apex Official";
+
+        if (name && price && currentImageData) {
+          const products =
+            JSON.parse(localStorage.getItem("storedProducts")) || [];
+          products.push({ name, price, img: currentImageData, seller });
+          localStorage.setItem("storedProducts", JSON.stringify(products));
+
+          // Limpar Campos
+          document.getElementById("p-name").value = "";
+          document.getElementById("p-price").value = "";
+          document.getElementById("p-seller").value = "";
+          document.getElementById("drop-zone").innerHTML =
+            "Arraste a imagem aqui <br> ou clique";
+          currentImageData = "";
+
+          renderProducts();
+          showModal(
+            "GEAR DEPLOYED",
+            `O item ${name} foi adicionado com sucesso ao arsenal.`,
+          );
+        } else {
+          showModal(
+            "ERROR",
+            "Você precisa preencher nome, preço e arrastar uma imagem!",
+          );
+        }
+      }
+
+      // 4. DESENHAR PRODUTOS NA TELA
+      function renderProducts() {
+        const list = document.getElementById("product-list");
+        const products =
+          JSON.parse(localStorage.getItem("storedProducts")) || [];
+        const role = localStorage.getItem("userRole");
+        const btnText = role === "admin" ? "TEST GEAR" : "BUY ITEM";
+
+        let htmlContent = "";
+        products.forEach((p, index) => {
+          htmlContent += `
+            <div class="product-card">
+              <div class="img-wrapper"><img src="${p.img}"></div>
+              <div class="card-info">
+                <span class="category">Tactical Gear</span>
+                <h4>${p.name}</h4>
+                <p class="price">${p.price}</p>
+                <small style="display:block; margin-bottom:10px; color:#666;">Seller: ${p.seller}</small>
+                <button class="buy-btn" onclick="buyItem('${p.name}')">${btnText}</button>
+                ${role === "admin" ? `<button onclick="deleteProduct(${index})" style="background:none; border:none; color:red; cursor:pointer; font-size:0.7rem; margin-top:10px; display:block; font-weight:bold;">[ REMOVE ]</button>` : ""}
+              </div>
+            </div>`;
+        });
+        list.innerHTML =
+          htmlContent ||
+          "<p style='color:#888'>Arsenal empty. Log in as Admin to deploy gear.</p>";
+      }
+
+      // 5. FUNÇÕES DO MODAL (POP-UP)
+      function showModal(title, message) {
+        const modal = document.getElementById("custom-modal");
+        document.getElementById("modal-title").innerText = title;
+        document.getElementById("modal-message").innerText = message;
+        modal.classList.add("active");
+      }
+
+      function closeModal() {
+        document.getElementById("custom-modal").classList.remove("active");
+      }
+
+      // 6. COMPRA E DELETE
+      function buyItem(itemName) {
+        const role = localStorage.getItem("userRole");
+        if (role === "admin") {
+          showModal(
+            "ADMIN DIAGNOSTIC",
+            `O item [${itemName}] está operando em 100% de eficiência.`,
+          );
+        } else {
+          showModal(
+            "PURCHASE SUCCESSFUL",
+            `O item [${itemName}] foi reservado. Prepare-se para a extração no Sector Gamma.`,
+          );
+        }
+      }
+
+      function deleteProduct(index) {
+        if (confirm("Deseja destruir este registro permanentemente?")) {
+          let products =
+            JSON.parse(localStorage.getItem("storedProducts")) || [];
+          products.splice(index, 1);
+          localStorage.setItem("storedProducts", JSON.stringify(products));
+          renderProducts();
+        }
+      }
+
+      // 7. UTILITÁRIOS
+      function toggleAdmin() {
+        document.getElementById("admin-panel").classList.toggle("active");
+      }
+
+      function logout() {
+        localStorage.removeItem("userRole");
+        localStorage.removeItem("userName");
+        window.location.href = "ApexExtractionPoint.html";
+      }
+    </script>
+  </body>
+</html>
